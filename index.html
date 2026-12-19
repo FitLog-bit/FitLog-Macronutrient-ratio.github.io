@@ -73,11 +73,12 @@
       color: var(--text);
     }
 
+    /* 좌상단 로고: 검정색 배경에 초록색 */
     .brand-icon {
       width: 36px;
       height: 36px;
-      background: linear-gradient(135deg, #2563eb, #10b981);
-      color: #fff;
+      background: #000000;
+      color: #10b981;
       border-radius: 10px;
       display: flex;
       align-items: center;
@@ -481,7 +482,7 @@
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 14px;
-      margin-bottom: 14px;
+      margin-bottom: 4px;
     }
 
     .gap-stat {
@@ -509,6 +510,61 @@
       font-size: 15px;
       font-weight: 700;
       background: var(--surface);
+    }
+
+    /* Search Box */
+    .search-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 500;
+      background: var(--surface-sub);
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .search-input:focus {
+      border-color: var(--primary);
+      background: var(--surface);
+    }
+
+    .search-clear-btn {
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface-sub);
+      color: var(--text-sub);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .search-clear-btn:hover {
+      background: var(--border);
+      color: var(--text);
+    }
+
+    .empty-result {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--text-muted);
+      font-size: 14px;
+      font-weight: 600;
+      background: var(--surface-sub);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
     }
 
     .supp-grid {
@@ -859,12 +915,23 @@
 
       <div class="card">
         <h2 class="card-title">맞춤 영양제 권장량 & 일일 체크</h2>
-        <p class="card-desc">체중·성별·나이 기준 과학적 권장 범위입니다. 섭취한 항목을 체크해 관리하세요.</p>
+        <p class="card-desc">체중·성별·나이 기준 과학적 권장 범위입니다. 영양성분을 검색하고 섭취한 항목을 체크해 보세요.</p>
+
+        <!-- Search Input -->
+        <div class="search-bar">
+          <input
+            type="text"
+            id="supp-search"
+            class="search-input"
+            placeholder="영양성분 검색 (예: 비타민, 아르기닌, BCAA, 펌핑, 회복, 수면...)"
+          />
+          <button type="button" id="supp-search-clear" class="search-clear-btn">초기화</button>
+        </div>
 
         <div class="progress-wrap">
           <div class="progress-label">
             <span>오늘의 영양제 달성률</span>
-            <span id="supp-progress-text">0 / 6 완료 (0%)</span>
+            <span id="supp-progress-text">0 / 18 완료 (0%)</span>
           </div>
           <div class="progress-bar">
             <div class="progress-fill" id="supp-progress-fill"></div>
@@ -899,6 +966,7 @@
       mealProtein: 90,
       targetKcal: 0,
       targetProteinG: 0,
+      searchQuery: '',
       checkedSupps: {}
     };
 
@@ -946,6 +1014,19 @@
     $('meal-protein').addEventListener('input', () => {
       state.mealProtein = Math.max(0, Number($('meal-protein').value) || 0);
       renderSupplements();
+    });
+
+    // Supplement search input
+    $('supp-search').addEventListener('input', (e) => {
+      state.searchQuery = e.target.value.trim().toLowerCase();
+      renderSupplements();
+    });
+
+    $('supp-search-clear').addEventListener('click', () => {
+      $('supp-search').value = '';
+      state.searchQuery = '';
+      renderSupplements();
+      $('supp-search').focus();
     });
 
     // Preset buttons
@@ -1084,6 +1165,7 @@
 
       const waterL = ((w * 33) / 1000).toFixed(1);
       const magDose = state.gender === 'male' ? '350~400mg' : '280~320mg';
+      const vitADose = state.gender === 'male' ? '800~900mcg RAE' : '650~700mcg RAE';
 
       const list = [
         {
@@ -1101,6 +1183,55 @@
           meta: '운동 30~60분 전 섭취 권장. 수면 방해를 막기 위해 취침 6~8시간 전에는 피하세요.'
         },
         {
+          id: 'arginine',
+          name: 'L-아르기닌',
+          tag: '펌핑 · 혈류개선',
+          dose: '3,000 ~ 6,000mg / 일',
+          meta: '산화질소(NO) 생성을 돕는 아미노산. 운동 30~60분 전 공복 섭취 시 흡수율이 높습니다.'
+        },
+        {
+          id: 'ornithine',
+          name: 'L-오르니틴',
+          tag: '피로회복 · 아미노산',
+          dose: '1,000 ~ 3,000mg / 일',
+          meta: '암모니아 배출과 운동 후 피로 회복을 보조합니다. 아르기닌과 함께 섭취하는 경우가 많습니다.'
+        },
+        {
+          id: 'citrulline',
+          name: 'L-시트룰린 (말레이트)',
+          tag: '펌핑 · 지구력',
+          dose: '4,000 ~ 8,000mg / 회',
+          meta: '체내 아르기닌 농도를 아르기닌 단독보다 효율적으로 높여줍니다. 운동 30~60분 전 섭취 권장.'
+        },
+        {
+          id: 'beta_alanine',
+          name: '베타알라닌',
+          tag: '근지구력 · 고강도',
+          dose: '3,200 ~ 6,400mg / 일',
+          meta: '근육 내 카르노신을 높여 고반복·고강도 운동 시 피로를 늦춥니다. 저림(따가움)이 있으면 나누어 섭취하세요.'
+        },
+        {
+          id: 'bcaa',
+          name: 'BCAA (분지사슬아미노산)',
+          tag: '근손실 방지 · 운동중',
+          dose: '5 ~ 10g / 회',
+          meta: '류신·이소류신·발린 조합. 공복 운동이나 다이어트 중 장시간 훈련 시 운동 중 섭취하기 좋습니다.'
+        },
+        {
+          id: 'eaa',
+          name: 'EAA (필수아미노산)',
+          tag: '근합성 · 회복',
+          dose: '8 ~ 12g / 회',
+          meta: '9가지 필수 아미노산을 모두 포함하여 BCAA보다 근단백 합성 지원에 유리합니다. 운동 전·중·후 섭취 권장.'
+        },
+        {
+          id: 'glutamine',
+          name: 'L-글루타민',
+          tag: '회복 · 장건강',
+          dose: '5 ~ 10g / 일',
+          meta: '고강도 훈련 후 면역력 유지와 장 건강, 근육 회복 보조에 활용됩니다. 운동 후 또는 공복 섭취 권장.'
+        },
+        {
           id: 'water',
           name: '일일 수분 섭취량',
           tag: '회복 · 대사',
@@ -1115,11 +1246,46 @@
           meta: 'EPA와 DHA의 합 기준입니다. 흡수율을 높이기 위해 식사 직후 섭취를 권장합니다.'
         },
         {
+          id: 'vita',
+          name: '비타민 A',
+          tag: '시력 · 피부·점막',
+          dose: `${vitADose} / 일`,
+          meta: `${state.gender === 'male' ? '남성' : '여성'} 성인 권장량 기준. 지용성 비타민이므로 과다 섭취(상한 3,000mcg)에 주의하세요.`
+        },
+        {
+          id: 'vitb',
+          name: '비타민 B군 (콤플렉스)',
+          tag: '에너지대사 · 활력',
+          dose: '1일 권장량 100~300%',
+          meta: '탄단지 에너지 전환과 피로 회복에 필수적인 수용성 비타민. 아침이나 점심 식후 섭취를 권장합니다.'
+        },
+        {
+          id: 'vitc',
+          name: '비타민 C',
+          tag: '항산화 · 면역력',
+          dose: '500 ~ 1,000mg / 일',
+          meta: '운동으로 인한 산화 스트레스 완화와 콜라겐 합성 보조. 위장 부담이 있다면 식후에 나눠 드세요.'
+        },
+        {
           id: 'vitd',
           name: '비타민 D3',
           tag: '뼈 · 면역력',
           dose: '2,000 ~ 4,000 IU / 일',
           meta: '실내 활동이 많은 경우 권장. 지용성 비타민이므로 지방이 포함된 식사와 함께 드세요.'
+        },
+        {
+          id: 'vite',
+          name: '비타민 E',
+          tag: '항산화 · 세포보호',
+          dose: '15 ~ 100mg α-TE / 일',
+          meta: '지용성 항산화제로 세포 손상 보호를 돕습니다. 식사와 함께 섭취 시 흡수율이 올라갑니다.'
+        },
+        {
+          id: 'vitk2',
+          name: '비타민 K2 (MK-7)',
+          tag: '뼈 · 칼슘대사',
+          dose: '90 ~ 180mcg / 일',
+          meta: '비타민 D3와 함께 섭취 시 칼슘이 뼈로 잘 이동하도록 돕습니다. 지용성이므로 식사 중 섭취 권장.'
         },
         {
           id: 'magnesium',
@@ -1130,25 +1296,42 @@
         }
       ];
 
-      $('supp-grid').innerHTML = list.map((item) => {
-        const checked = !!state.checkedSupps[item.id];
-        return `
-          <div class="supp-card ${checked ? 'checked' : ''}">
-            <div>
-              <div class="supp-top">
-                <div class="supp-name">${item.name}</div>
-                <span class="supp-tag">${item.tag}</span>
-              </div>
-              <div class="supp-dose" style="margin: 8px 0 6px;">${item.dose}</div>
-              <div class="supp-meta">${item.meta}</div>
-            </div>
-            <label class="supp-check">
-              <input type="checkbox" data-supp="${item.id}" ${checked ? 'checked' : ''} />
-              <span>오늘 섭취 완료</span>
-            </label>
+      const query = state.searchQuery;
+      const filteredList = query
+        ? list.filter((item) =>
+            item.name.toLowerCase().includes(query) ||
+            item.tag.toLowerCase().includes(query) ||
+            item.meta.toLowerCase().includes(query)
+          )
+        : list;
+
+      if (filteredList.length === 0) {
+        $('supp-grid').innerHTML = `
+          <div class="empty-result">
+            "${query}"에 해당하는 영양성분이 없습니다. 다른 키워드로 검색해 보세요.
           </div>
         `;
-      }).join('');
+      } else {
+        $('supp-grid').innerHTML = filteredList.map((item) => {
+          const checked = !!state.checkedSupps[item.id];
+          return `
+            <div class="supp-card ${checked ? 'checked' : ''}">
+              <div>
+                <div class="supp-top">
+                  <div class="supp-name">${item.name}</div>
+                  <span class="supp-tag">${item.tag}</span>
+                </div>
+                <div class="supp-dose" style="margin: 8px 0 6px;">${item.dose}</div>
+                <div class="supp-meta">${item.meta}</div>
+              </div>
+              <label class="supp-check">
+                <input type="checkbox" data-supp="${item.id}" ${checked ? 'checked' : ''} />
+                <span>오늘 섭취 완료</span>
+              </label>
+            </div>
+          `;
+        }).join('');
+      }
 
       document.querySelectorAll('[data-supp]').forEach((cb) => {
         cb.addEventListener('change', (e) => {
