@@ -19,11 +19,14 @@
       --primary: #2563eb;
       --primary-hover: #1d4ed8;
       --primary-soft: #eff6ff;
+      --naver: #03c75a;
+      --naver-hover: #02b351;
       --carb: #3b82f6;
       --protein: #10b981;
       --fat: #f59e0b;
       --danger: #ef4444;
       --danger-soft: #fef2f2;
+      --dark-card: #172133;
       --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
       --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.08);
       --radius: 16px;
@@ -99,14 +102,27 @@
       color: var(--text-sub);
     }
 
-    .badge-pro {
-      font-size: 11px;
+    /* 네이버 느낌 초록색 블로그 바로가기 버튼 */
+    .blog-link-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
       font-weight: 700;
-      color: var(--primary);
-      background: var(--primary-soft);
-      padding: 5px 10px;
+      color: #ffffff;
+      background: var(--naver);
+      padding: 8px 14px;
       border-radius: 999px;
+      text-decoration: none;
       white-space: nowrap;
+      box-shadow: 0 3px 10px rgba(3, 199, 90, 0.25);
+      transition: all 0.2s ease;
+    }
+
+    .blog-link-btn:hover {
+      background: var(--naver-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 5px 14px rgba(3, 199, 90, 0.35);
     }
 
     /* Sticky Profile & Goal Bar */
@@ -306,72 +322,190 @@
       margin-bottom: 16px;
     }
 
-    /* Macro KPI Cards */
-    .macro-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
-      margin-bottom: 18px;
+    /* 칼로리 강조 박스 (다크 카드) */
+    .calorie-hero {
+      background: var(--dark-card);
+      color: #ffffff;
+      border-radius: 16px;
+      padding: 24px 20px;
+      text-align: center;
+      margin-bottom: 20px;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.14);
     }
 
-    .macro-box {
-      border-radius: 12px;
-      padding: 16px;
-      border: 1px solid var(--border);
-      background: var(--surface-sub);
-      position: relative;
-      overflow: hidden;
-    }
-
-    .macro-box::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 4px;
-    }
-
-    .macro-box.carb::before { background: var(--carb); }
-    .macro-box.protein::before { background: var(--protein); }
-    .macro-box.fat::before { background: var(--fat); }
-
-    .macro-label {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--text-sub);
-      display: flex;
-      justify-content: space-between;
+    .calorie-hero-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: #94a3b8;
       margin-bottom: 6px;
     }
 
-    .macro-grams {
-      font-size: 28px;
+    .calorie-hero-value {
+      font-size: 40px;
       font-weight: 800;
-      letter-spacing: -0.5px;
+      color: #34d399;
+      letter-spacing: -1px;
+      line-height: 1.1;
     }
 
-    .macro-grams span {
-      font-size: 14px;
+    .calorie-hero-value span {
+      font-size: 16px;
       font-weight: 600;
-      color: var(--text-sub);
-      margin-left: 2px;
+      color: #cbd5e1;
+      margin-left: 4px;
     }
 
-    .macro-kcal {
+    .calorie-hero-sub {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(148, 163, 184, 0.18);
+    }
+
+    .hero-sub-item small {
+      display: block;
       font-size: 12px;
-      color: var(--text-sub);
-      margin-top: 4px;
+      color: #94a3b8;
+      margin-bottom: 2px;
     }
 
-    /* Ratio Bar */
+    .hero-sub-item strong {
+      font-size: 16px;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+
+    /* 도넛 그래프 + 탄단지 요약 레이아웃 */
+    .macro-visual-wrap {
+      display: grid;
+      grid-template-columns: 200px 1fr;
+      gap: 24px;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .donut-container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .donut-chart {
+      width: 176px;
+      height: 176px;
+      border-radius: 50%;
+      background: conic-gradient(var(--carb) 0% 50%, var(--protein) 50% 80%, var(--fat) 80% 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+      transition: background 0.3s ease;
+    }
+
+    .donut-hole {
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+
+    .donut-hole small {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .donut-hole strong {
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.5px;
+      margin-top: 2px;
+    }
+
+    /* 우측 탄단지 리스트 카드 */
+    .macro-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .macro-list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 13px 16px;
+      border-radius: 12px;
+      background: var(--surface-sub);
+      border: 1px solid #eef2f6;
+      transition: transform 0.15s ease;
+    }
+
+    .macro-list-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .macro-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .macro-dot.carb { background: var(--carb); }
+    .macro-dot.protein { background: var(--protein); }
+    .macro-dot.fat { background: var(--fat); }
+
+    .macro-list-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    .macro-list-pct {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .macro-list-right {
+      text-align: right;
+    }
+
+    .macro-list-grams {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    .macro-list-kcal {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* 비율 바 (테두리 없이 연하고 깔끔하게) */
     .ratio-bar {
       display: flex;
-      height: 14px;
+      height: 12px;
       border-radius: 999px;
       overflow: hidden;
       margin-bottom: 16px;
-      background: #e2e8f0;
+      background: #eef2f6;
+      border: none;
     }
 
     .ratio-seg {
@@ -398,7 +532,7 @@
       border: 1px solid var(--border);
       background: var(--surface-sub);
       color: var(--text-sub);
-      border-radius: 8px;
+      border-radius: 999px;
       cursor: pointer;
       transition: all 0.2s;
     }
@@ -409,22 +543,25 @@
     }
 
     .preset-btn.active {
-      background: var(--primary-soft);
-      border-color: var(--primary);
-      color: var(--primary);
+      background: var(--dark-card);
+      border-color: var(--dark-card);
+      color: #ffffff;
     }
 
-    /* Sliders */
+    /* Sliders & 최대치 빛남(Glow) 효과 */
     .slider-group {
       display: grid;
-      gap: 12px;
+      gap: 14px;
     }
 
     .slider-item {
       display: grid;
-      grid-template-columns: 70px 1fr 48px;
+      grid-template-columns: 70px 1fr 52px;
       align-items: center;
       gap: 12px;
+      padding: 4px 8px;
+      border-radius: 10px;
+      transition: all 0.25s ease;
     }
 
     .slider-item label {
@@ -435,13 +572,48 @@
     .slider-item input[type="range"] {
       width: 100%;
       cursor: pointer;
-      accent-color: var(--primary);
+      height: 6px;
+      border-radius: 999px;
+      transition: all 0.25s ease;
     }
+
+    #carb-slider { accent-color: var(--carb); }
+    #protein-slider { accent-color: var(--protein); }
+    #fat-slider { accent-color: var(--fat); }
 
     .slider-val {
       text-align: right;
       font-size: 13px;
       font-weight: 700;
+      transition: all 0.25s ease;
+    }
+
+    /* 최대치 도달 시 해당 바 빛나는 강조 효과 */
+    .slider-item.is-max.carb {
+      background: rgba(59, 130, 246, 0.08);
+      box-shadow: 0 0 14px rgba(59, 130, 246, 0.35);
+    }
+    .slider-item.is-max.carb .slider-val {
+      color: var(--carb);
+      text-shadow: 0 0 8px rgba(59, 130, 246, 0.65);
+    }
+
+    .slider-item.is-max.protein {
+      background: rgba(16, 185, 129, 0.08);
+      box-shadow: 0 0 14px rgba(16, 185, 129, 0.35);
+    }
+    .slider-item.is-max.protein .slider-val {
+      color: var(--protein);
+      text-shadow: 0 0 8px rgba(16, 185, 129, 0.65);
+    }
+
+    .slider-item.is-max.fat {
+      background: rgba(245, 158, 11, 0.09);
+      box-shadow: 0 0 14px rgba(245, 158, 11, 0.38);
+    }
+    .slider-item.is-max.fat .slider-val {
+      color: var(--fat);
+      text-shadow: 0 0 8px rgba(245, 158, 11, 0.7);
     }
 
     /* Meal Table */
@@ -709,8 +881,9 @@
         display: none;
       }
 
-      .macro-grid {
+      .macro-visual-wrap {
         grid-template-columns: 1fr;
+        gap: 16px;
       }
 
       .protein-gap-box {
@@ -725,6 +898,10 @@
     @media (max-width: 480px) {
       .profile-grid {
         grid-template-columns: repeat(2, 1fr);
+      }
+
+      .calorie-hero-value {
+        font-size: 34px;
       }
     }
   </style>
@@ -741,7 +918,10 @@
           <p>탄단지 비율 & 맞춤 영양제 통합 계산기</p>
         </div>
       </div>
-      <span class="badge-pro">PC · 모바일 자동 최적화</span>
+      <!-- 내 블로그 주소로 href를 수정해 주세요 -->
+      <a href="https://blog.naver.com/fit_log-" target="_blank" rel="noopener noreferrer" class="blog-link-btn">
+        FitLog 블로그 바로가기
+      </a>
     </div>
   </header>
 
@@ -821,21 +1001,75 @@
         <h2 class="card-title">일일 목표 탄단지</h2>
         <p class="card-desc">상단 신체정보(Mifflin-St Jeor 공식)를 기준으로 실시간 계산됩니다.</p>
 
-        <div class="macro-grid">
-          <div class="macro-box carb">
-            <div class="macro-label"><span>탄수화물 (4kcal/g)</span><span id="carb-pct-label">50%</span></div>
-            <div class="macro-grams" id="carb-grams">0<span>g</span></div>
-            <div class="macro-kcal" id="carb-kcal">0 kcal</div>
+        <!-- 칼로리 강조 박스 -->
+        <div class="calorie-hero">
+          <div class="calorie-hero-label">하루 목표 섭취 칼로리</div>
+          <div class="calorie-hero-value" id="hero-target-kcal">0<span>kcal</span></div>
+          <div class="calorie-hero-sub">
+            <div class="hero-sub-item">
+              <small>기초대사량 (BMR)</small>
+              <strong id="hero-bmr">0 kcal</strong>
+            </div>
+            <div class="hero-sub-item">
+              <small>유지 칼로리 (TDEE)</small>
+              <strong id="hero-tdee">0 kcal</strong>
+            </div>
           </div>
-          <div class="macro-box protein">
-            <div class="macro-label"><span>단백질 (4kcal/g)</span><span id="protein-pct-label">30%</span></div>
-            <div class="macro-grams" id="protein-grams">0<span>g</span></div>
-            <div class="macro-kcal" id="protein-kcal">0 kcal</div>
+        </div>
+
+        <!-- 원형 도넛 그래프 + 탄단지 요약 리스트 -->
+        <div class="macro-visual-wrap">
+          <div class="donut-container">
+            <div class="donut-chart" id="donut-chart">
+              <div class="donut-hole">
+                <small>탄·단·지</small>
+                <strong id="donut-ratio-text">5:3:2</strong>
+              </div>
+            </div>
           </div>
-          <div class="macro-box fat">
-            <div class="macro-label"><span>지방 (9kcal/g)</span><span id="fat-pct-label">20%</span></div>
-            <div class="macro-grams" id="fat-grams">0<span>g</span></div>
-            <div class="macro-kcal" id="fat-kcal">0 kcal</div>
+
+          <div class="macro-list">
+            <div class="macro-list-item">
+              <div class="macro-list-left">
+                <span class="macro-dot carb"></span>
+                <div>
+                  <div class="macro-list-name">탄수화물</div>
+                  <div class="macro-list-pct" id="carb-pct-label">50%</div>
+                </div>
+              </div>
+              <div class="macro-list-right">
+                <div class="macro-list-grams" id="carb-grams">0g</div>
+                <div class="macro-list-kcal" id="carb-kcal">0 kcal</div>
+              </div>
+            </div>
+
+            <div class="macro-list-item">
+              <div class="macro-list-left">
+                <span class="macro-dot protein"></span>
+                <div>
+                  <div class="macro-list-name">단백질</div>
+                  <div class="macro-list-pct" id="protein-pct-label">30%</div>
+                </div>
+              </div>
+              <div class="macro-list-right">
+                <div class="macro-list-grams" id="protein-grams">0g</div>
+                <div class="macro-list-kcal" id="protein-kcal">0 kcal</div>
+              </div>
+            </div>
+
+            <div class="macro-list-item">
+              <div class="macro-list-left">
+                <span class="macro-dot fat"></span>
+                <div>
+                  <div class="macro-list-name">지방</div>
+                  <div class="macro-list-pct" id="fat-pct-label">20%</div>
+                </div>
+              </div>
+              <div class="macro-list-right">
+                <div class="macro-list-grams" id="fat-grams">0g</div>
+                <div class="macro-list-kcal" id="fat-kcal">0 kcal</div>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -853,17 +1087,17 @@
         </div>
 
         <div class="slider-group">
-          <div class="slider-item">
+          <div class="slider-item carb" id="slider-wrap-carb">
             <label for="carb-slider" style="color: var(--carb)">탄수화물</label>
             <input type="range" id="carb-slider" min="10" max="70" value="50" />
             <span class="slider-val" id="carb-slider-val">50%</span>
           </div>
-          <div class="slider-item">
+          <div class="slider-item protein" id="slider-wrap-protein">
             <label for="protein-slider" style="color: var(--protein)">단백질</label>
             <input type="range" id="protein-slider" min="15" max="55" value="30" />
             <span class="slider-val" id="protein-slider-val">30%</span>
           </div>
-          <div class="slider-item">
+          <div class="slider-item fat" id="slider-wrap-fat">
             <label for="fat-slider" style="color: var(--fat)">지방</label>
             <input type="range" id="fat-slider" min="10" max="60" value="20" />
             <span class="slider-val" id="fat-slider-val">20%</span>
@@ -1086,6 +1320,11 @@
       $('carb-slider-val').textContent = `${state.carbPct}%`;
       $('protein-slider-val').textContent = `${state.proteinPct}%`;
       $('fat-slider-val').textContent = `${state.fatPct}%`;
+
+      // 최대치일 때 빛나는 강조 클래스 토글
+      $('slider-wrap-carb').classList.toggle('is-max', state.carbPct >= Number($('carb-slider').max));
+      $('slider-wrap-protein').classList.toggle('is-max', state.proteinPct >= Number($('protein-slider').max));
+      $('slider-wrap-fat').classList.toggle('is-max', state.fatPct >= Number($('fat-slider').max));
     }
 
     $('carb-slider').addEventListener('input', () => handleSliderChange('carb'));
@@ -1095,6 +1334,11 @@
     function calculateBMR() {
       const base = 10 * state.weight + 6.25 * state.height - 5 * state.age;
       return Math.round(state.gender === 'male' ? base + 5 : base - 161);
+    }
+
+    function formatRatioNum(val) {
+      const r = Math.round((val / 10) * 10) / 10;
+      return Number.isInteger(r) ? r : r.toFixed(1);
     }
 
     function renderAll() {
@@ -1107,6 +1351,11 @@
       $('pill-tdee').textContent = tdee.toLocaleString();
       $('pill-target').textContent = targetKcal.toLocaleString();
 
+      // 칼로리 강조 박스 업데이트
+      $('hero-target-kcal').innerHTML = `${targetKcal.toLocaleString()}<span>kcal</span>`;
+      $('hero-bmr').textContent = `${bmr.toLocaleString()} kcal`;
+      $('hero-tdee').textContent = `${tdee.toLocaleString()} kcal`;
+
       const carbKcal = Math.round((targetKcal * state.carbPct) / 100);
       const proteinKcal = Math.round((targetKcal * state.proteinPct) / 100);
       const fatKcal = Math.round((targetKcal * state.fatPct) / 100);
@@ -1116,13 +1365,22 @@
       const fatG = Math.round(fatKcal / 9);
       state.targetProteinG = proteinG;
 
+      // 원형 도넛 그래프 업데이트
+      const pEnd = state.carbPct + state.proteinPct;
+      $('donut-chart').style.background = `conic-gradient(
+        var(--carb) 0% ${state.carbPct}%,
+        var(--protein) ${state.carbPct}% ${pEnd}%,
+        var(--fat) ${pEnd}% 100%
+      )`;
+      $('donut-ratio-text').textContent = `${formatRatioNum(state.carbPct)}:${formatRatioNum(state.proteinPct)}:${formatRatioNum(state.fatPct)}`;
+
       $('carb-pct-label').textContent = `${state.carbPct}%`;
       $('protein-pct-label').textContent = `${state.proteinPct}%`;
       $('fat-pct-label').textContent = `${state.fatPct}%`;
 
-      $('carb-grams').innerHTML = `${carbG}<span>g</span>`;
-      $('protein-grams').innerHTML = `${proteinG}<span>g</span>`;
-      $('fat-grams').innerHTML = `${fatG}<span>g</span>`;
+      $('carb-grams').textContent = `${carbG}g`;
+      $('protein-grams').textContent = `${proteinG}g`;
+      $('fat-grams').textContent = `${fatG}g`;
 
       $('carb-kcal').textContent = `${carbKcal.toLocaleString()} kcal`;
       $('protein-kcal').textContent = `${proteinKcal.toLocaleString()} kcal`;
@@ -1347,6 +1605,7 @@
     }
 
     // Initial render
+    syncSliders();
     renderAll();
   </script>
 </body>
