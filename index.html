@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FitLog | 탄단지 & 칼로리 정밀 계산기</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #10b981;
+      --primary-dark: #059669;
+      --primary-light: #ecfdf5;
+      --carb: #3b82f6;
+      --protein: #10b981;
+      --fat: #f59e0b;
+      --radius: 16px;
+      --shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Pretendard", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 상단 배너 & 네비게이션 */
+    .navbar {
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .nav-container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+    }
+
+    .brand-logo {
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
+    }
+
+    .brand-text {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+
+    .brand-text span {
+      color: var(--primary);
+    }
+
+    .nav-badge {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--primary-dark);
+      background: var(--primary-light);
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(16, 185, 129, 0.2);
+    }
+
+    /* 히어로 섹션 */
+    .hero {
+      text-align: center;
+      padding: 40px 20px 24px;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .hero h1 {
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-bottom: 10px;
+      color: var(--text);
+    }
+
+    .hero p {
+      font-size: 1rem;
+      color: var(--text-muted);
+    }
+
+    /* 메인 레이아웃 */
+    .container {
+      max-width: 1120px;
+      margin: 0 auto 60px;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 860px) {
+      .container {
+        grid-template-columns: 1fr;
+      }
+      .hero h1 {
+        font-size: 1.65rem;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 28px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+
+    .card-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-title::before {
+      content: "";
+      display: inline-block;
+      width: 4px;
+      height: 18px;
+      background: var(--primary);
+      border-radius: 4px;
+    }
+
+    /* 폼 요소 */
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 8px;
+    }
+
+    .segmented-control {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: var(--surface-alt);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .segmented-control.three-col {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      padding: 10px;
+      border-radius: 9px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .seg-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+    }
+
+    .input-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 480px) {
+      .input-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .input-wrap {
+      position: relative;
+    }
+
+    .input-wrap input {
+      width: 100%;
+      padding: 12px 36px 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--surface-alt);
+      transition: all 0.2s;
+      outline: none;
+    }
+
+    .input-wrap input:focus {
+      border-color: var(--primary);
+      background: var(--surface);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+    }
+
+    .input-unit {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-weight: 500;
+      pointer-events: none;
+    }
+
+    select {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-weight: 500;
+      color: var(--text);
+      background: var(--surface-alt);
+      cursor: pointer;
+      outline: none;
+      transition: all 0.2s;
+    }
+
+    select:focus {
+      border-color: var(--primary);
+      background: var(--surface);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+    }
+
+    /* 비율 프리셋 */
+    .preset-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .pill-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: #475569;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .pill-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary-dark);
+    }
+
+    .pill-btn.active {
+      background: var(--text);
+      color: #fff;
+      border-color: var(--text);
+    }
+
+    /* 결과 섹션 */
+    .kcal-summary {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #fff;
+      border-radius: 14px;
+      padding: 24px;
+      text-align: center;
+      margin-bottom: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .kcal-summary-label {
+      font-size: 0.85rem;
+      color: #94a3b8;
+      font-weight: 500;
+      margin-bottom: 4px;
+    }
+
+    .kcal-summary-value {
+      font-size: 2.5rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #34d399;
+      line-height: 1.2;
+    }
+
+    .kcal-summary-unit {
+      font-size: 1rem;
+      color: #cbd5e1;
+      font-weight: 500;
+    }
+
+    .meta-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .meta-stat-item span {
+      display: block;
+      font-size: 0.75rem;
+      color: #94a3b8;
+    }
+
+    .meta-stat-item strong {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+
+    /* 도넛 차트 */
+    .chart-section {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+
+    @media (max-width: 480px) {
+      .chart-section {
+        flex-direction: column;
+      }
+    }
+
+    .donut-chart {
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      background: conic-gradient(var(--carb) 0% 50%, var(--protein) 50% 80%, var(--fat) 80% 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background 0.3s ease;
+      box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.05);
+    }
+
+    .donut-hole {
+      width: 92px;
+      height: 92px;
+      background: var(--surface);
+      border-radius: 50%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .donut-hole span {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .donut-hole strong {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .macro-list {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .macro-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background: var(--surface-alt);
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .macro-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .macro-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    .dot-carb { background: var(--carb); }
+    .dot-protein { background: var(--protein); }
+    .dot-fat { background: var(--fat); }
+
+    .macro-name {
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .macro-ratio {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .macro-values {
+      text-align: right;
+    }
+
+    .macro-grams {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .macro-kcal {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    /* 끼니별 분배 */
+    .meal-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+
+    .meal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .meal-header span {
+      font-size: 0.875rem;
+      font-weight: 700;
+    }
+
+    .meal-select-group {
+      display: flex;
+      gap: 4px;
+    }
+
+    .meal-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .meal-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .meal-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      text-align: center;
+    }
+
+    .meal-stat {
+      background: var(--surface);
+      padding: 10px 6px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .meal-stat small {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    .meal-stat strong {
+      font-size: 0.95rem;
+      font-weight: 800;
+    }
+
+    /* 복사 버튼 */
+    .copy-btn {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    .copy-btn:hover {
+      background: var(--primary-dark);
+    }
+
+    .copy-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* 푸터 */
+    footer {
+      text-align: center;
+      padding: 24px 20px 40px;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+    }
+
+    /* 토스트 */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      color: #fff;
+      padding: 12px 24px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.3s ease;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+      z-index: 200;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 상단 배너 & FitLog 로고 -->
+  <header class="navbar">
+    <div class="nav-container">
+      <a href="#" class="brand">
+        <div class="brand-logo">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6.5 6.5h11"></path>
+            <path d="M6.5 17.5h11"></path>
+            <path d="M4 12h16"></path>
+            <path d="M7 4v16"></path>
+            <path d="M17 4v16"></path>
+          </svg>
+        </div>
+        <div class="brand-text">Fit<span>Log</span></div>
+      </a>
+      <div class="nav-badge">탄단지 & TDEE 정밀 계산기</div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <h1>나에게 딱 맞는 하루 탄단지 비율</h1>
+    <p>기초대사량(BMR)과 활동량을 바탕으로 과학적인 일일 목표 섭취량을 계산해 보세요.</p>
+  </section>
+
+  <main class="container">
+    <!-- 입력 패널 -->
+    <section class="card">
+      <h2 class="card-title">신체 정보 입력</h2>
+
+      <div class="form-group">
+        <label class="form-label">성별</label>
+        <div class="segmented-control">
+          <button type="button" class="seg-btn active" data-gender="male">남성</button>
+          <button type="button" class="seg-btn" data-gender="female">여성</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <div class="input-row">
+          <div>
+            <label class="form-label" for="age">나이</label>
+            <div class="input-wrap">
+              <input type="number" id="age" value="28" min="10" max="100" />
+              <span class="input-unit">세</span>
+            </div>
+          </div>
+          <div>
+            <label class="form-label" for="height">키</label>
+            <div class="input-wrap">
+              <input type="number" id="height" value="175" min="100" max="250" />
+              <span class="input-unit">cm</span>
+            </div>
+          </div>
+          <div>
+            <label class="form-label" for="weight">몸무게</label>
+            <div class="input-wrap">
+              <input type="number" id="weight" value="72" min="30" max="250" step="0.1" />
+              <span class="input-unit">kg</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="activity">평소 활동량</label>
+        <select id="activity">
+          <option value="1.2">거의 운동 안 함 (좌식 생활 위주)</option>
+          <option value="1.375">가벼운 활동 (주 1~3회 가벼운 운동)</option>
+          <option value="1.55" selected>보통 활동 (주 3~5회 중간 강도 운동)</option>
+          <option value="1.725">높은 활동 (주 6~7회 고강도 운동)</option>
+          <option value="1.9">매우 높은 활동 (선수급 / 육체노동)</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">목표 설정</label>
+        <div class="segmented-control three-col">
+          <button type="button" class="seg-btn" data-goal="cut">다이어트 (-20%)</button>
+          <button type="button" class="seg-btn active" data-goal="maintain">체중 유지</button>
+          <button type="button" class="seg-btn" data-goal="bulk">린매스업 (+15%)</button>
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-bottom: 0;">
+        <label class="form-label">탄단지 비율 선택</label>
+        <div class="preset-pills">
+          <button type="button" class="pill-btn active" data-c="50" data-p="30" data-f="20">일반식 (5:3:2)</button>
+          <button type="button" class="pill-btn" data-c="40" data-p="40" data-f="20">고단백 (4:4:2)</button>
+          <button type="button" class="pill-btn" data-c="30" data-p="40" data-f="30">다이어트 (3:4:3)</button>
+          <button type="button" class="pill-btn" data-c="10" data-p="30" data-f="60">저탄고지 (1:3:6)</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 결과 패널 -->
+    <section class="card">
+      <h2 class="card-title">계산 결과</h2>
+
+      <div class="kcal-summary">
+        <div class="kcal-summary-label">하루 목표 섭취 칼로리</div>
+        <div class="kcal-summary-value">
+          <span id="targetKcal">0</span>
+          <span class="kcal-summary-unit">kcal</span>
+        </div>
+        <div class="meta-stats">
+          <div class="meta-stat-item">
+            <span>기초대사량 (BMR)</span>
+            <strong id="bmrValue">0 kcal</strong>
+          </div>
+          <div class="meta-stat-item">
+            <span>유지 칼로리 (TDEE)</span>
+            <strong id="tdeeValue">0 kcal</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="chart-section">
+        <div class="donut-chart" id="donutChart">
+          <div class="donut-hole">
+            <span>탄·단·지</span>
+            <strong id="ratioText">5:3:2</strong>
+          </div>
+        </div>
+        <div class="macro-list">
+          <div class="macro-item">
+            <div class="macro-info">
+              <div class="macro-dot dot-carb"></div>
+              <div>
+                <div class="macro-name">탄수화물</div>
+                <div class="macro-ratio" id="carbRatio">50%</div>
+              </div>
+            </div>
+            <div class="macro-values">
+              <div class="macro-grams" id="carbGram">0g</div>
+              <div class="macro-kcal" id="carbKcal">0 kcal</div>
+            </div>
+          </div>
+
+          <div class="macro-item">
+            <div class="macro-info">
+              <div class="macro-dot dot-protein"></div>
+              <div>
+                <div class="macro-name">단백질</div>
+                <div class="macro-ratio" id="proteinRatio">30%</div>
+              </div>
+            </div>
+            <div class="macro-values">
+              <div class="macro-grams" id="proteinGram">0g</div>
+              <div class="macro-kcal" id="proteinKcal">0 kcal</div>
+            </div>
+          </div>
+
+          <div class="macro-item">
+            <div class="macro-info">
+              <div class="macro-dot dot-fat"></div>
+              <div>
+                <div class="macro-name">지방</div>
+                <div class="macro-ratio" id="fatRatio">20%</div>
+              </div>
+            </div>
+            <div class="macro-values">
+              <div class="macro-grams" id="fatGram">0g</div>
+              <div class="macro-kcal" id="fatKcal">0 kcal</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="meal-box">
+        <div class="meal-header">
+          <span>끼니당 권장 섭취량</span>
+          <div class="meal-select-group">
+            <button type="button" class="meal-btn active" data-meals="3">3끼</button>
+            <button type="button" class="meal-btn" data-meals="4">4끼</button>
+            <button type="button" class="meal-btn" data-meals="5">5끼</button>
+          </div>
+        </div>
+        <div class="meal-grid">
+          <div class="meal-stat">
+            <small>탄수화물</small>
+            <strong id="mealCarb" style="color: var(--carb);">0g</strong>
+          </div>
+          <div class="meal-stat">
+            <small>단백질</small>
+            <strong id="mealProtein" style="color: var(--protein);">0g</strong>
+          </div>
+          <div class="meal-stat">
+            <small>지방</small>
+            <strong id="mealFat" style="color: var(--fat);">0g</strong>
+          </div>
+        </div>
+      </div>
+
+      <button type="button" class="copy-btn" id="copyBtn">계산 결과 복사하기</button>
+    </section>
+  </main>
+
+  <footer>
+    © 2026 FitLog. Mifflin-St Jeor 공식을 기반으로 산출된 참고용 데이터입니다.
+  </footer>
+
+  <div class="toast" id="toast">계산 결과가 클립보드에 복사되었습니다!</div>
+
+  <script>
+    const state = {
+      gender: "male",
+      goal: "maintain",
+      carbPct: 50,
+      proteinPct: 30,
+      fatPct: 20,
+      meals: 3,
+      latestText: ""
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function calculate() {
+      const age = Math.max(10, Number($("age").value) || 28);
+      const height = Math.max(100, Number($("height").value) || 175);
+      const weight = Math.max(30, Number($("weight").value) || 72);
+      const activity = Number($("activity").value) || 1.55;
+
+      // Mifflin-St Jeor BMR
+      let bmr = 10 * weight + 6.25 * height - 5 * age;
+      bmr += state.gender === "male" ? 5 : -161;
+      const tdee = bmr * activity;
+
+      let target = tdee;
+      if (state.goal === "cut") target = tdee * 0.8;
+      if (state.goal === "bulk") target = tdee * 1.15;
+
+      const carbKcal = target * (state.carbPct / 100);
+      const proteinKcal = target * (state.proteinPct / 100);
+      const fatKcal = target * (state.fatPct / 100);
+
+      const carbG = Math.round(carbKcal / 4);
+      const proteinG = Math.round(proteinKcal / 4);
+      const fatG = Math.round(fatKcal / 9);
+
+      $("bmrValue").textContent = `${Math.round(bmr).toLocaleString()} kcal`;
+      $("tdeeValue").textContent = `${Math.round(tdee).toLocaleString()} kcal`;
+      $("targetKcal").textContent = Math.round(target).toLocaleString();
+
+      $("carbRatio").textContent = `${state.carbPct}%`;
+      $("proteinRatio").textContent = `${state.proteinPct}%`;
+      $("fatRatio").textContent = `${state.fatPct}%`;
+      $("ratioText").textContent = `${state.carbPct / 10}:${state.proteinPct / 10}:${state.fatPct / 10}`;
+
+      $("carbGram").textContent = `${carbG}g`;
+      $("proteinGram").textContent = `${proteinG}g`;
+      $("fatGram").textContent = `${fatG}g`;
+
+      $("carbKcal").textContent = `${Math.round(carbKcal).toLocaleString()} kcal`;
+      $("proteinKcal").textContent = `${Math.round(proteinKcal).toLocaleString()} kcal`;
+      $("fatKcal").textContent = `${Math.round(fatKcal).toLocaleString()} kcal`;
+
+      const p1 = state.carbPct;
+      const p2 = p1 + state.proteinPct;
+      $("donutChart").style.background = `conic-gradient(var(--carb) 0% ${p1}%, var(--protein) ${p1}% ${p2}%, var(--fat) ${p2}% 100%)`;
+
+      $("mealCarb").textContent = `${Math.round(carbG / state.meals)}g`;
+      $("mealProtein").textContent = `${Math.round(proteinG / state.meals)}g`;
+      $("mealFat").textContent = `${Math.round(fatG / state.meals)}g`;
+
+      const goalLabel = state.goal === "cut" ? "다이어트" : state.goal === "bulk" ? "린매스업" : "체중 유지";
+      state.latestText = `[FitLog 탄단지 계산 결과]
+- 목표: ${goalLabel}
+- 하루 목표 칼로리: ${Math.round(target).toLocaleString()} kcal (BMR: ${Math.round(bmr).toLocaleString()} / TDEE: ${Math.round(tdee).toLocaleString()})
+- 탄수화물(${state.carbPct}%): ${carbG}g
+- 단백질(${state.proteinPct}%): ${proteinG}g
+- 지방(${state.fatPct}%): ${fatG}g
+- ${state.meals}끼 기준(1끼당): 탄 ${Math.round(carbG / state.meals)}g / 단 ${Math.round(proteinG / state.meals)}g / 지 ${Math.round(fatG / state.meals)}g`;
+    }
+
+    // 이벤트 바인딩
+    document.querySelectorAll("[data-gender]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-gender]").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.gender = btn.dataset.gender;
+        calculate();
+      });
+    });
+
+    document.querySelectorAll("[data-goal]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-goal]").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.goal = btn.dataset.goal;
+        calculate();
+      });
+    });
+
+    document.querySelectorAll(".pill-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".pill-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.carbPct = Number(btn.dataset.c);
+        state.proteinPct = Number(btn.dataset.p);
+        state.fatPct = Number(btn.dataset.f);
+        calculate();
+      });
+    });
+
+    document.querySelectorAll(".meal-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".meal-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.meals = Number(btn.dataset.meals);
+        calculate();
+      });
+    });
+
+    ["age", "height", "weight", "activity"].forEach((id) => {
+      $(id).addEventListener("input", calculate);
+      $(id).addEventListener("change", calculate);
+    });
+
+    $("copyBtn").addEventListener("click", () => {
+      navigator.clipboard.writeText(state.latestText).then(() => {
+        const toast = $("toast");
+        toast.classList.add("show");
+        setTimeout(() => toast.classList.remove("show"), 2200);
+      });
+    });
+
+    calculate();
+  </script>
+</body>
+</html>
